@@ -5,6 +5,10 @@ user's own PS2 BIOS dump. This project comes from CrystalOSD (JeanxPereira), a r
 PS2 OSD in C++ and Vulkan measured against the console; it keeps CrystalOSD's clock scene and renderer
 and adds the BIOS reading, the helper and the Plasma parts.
 
+Comments in `src/` that cite `facts/…` or `References/…` point into CrystalOSD, where those pages and
+models record how each value was measured: they are at its commit
+[`039cc58`](https://github.com/JeanxPereira/CrystalOSD/tree/039cc58), not in this repository.
+
 ## What is shown
 
 The plain clock: rods, orbs, background and camera, on local time, as the OSD shows the clock alone in
