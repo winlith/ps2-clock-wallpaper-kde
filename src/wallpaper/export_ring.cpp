@@ -91,56 +91,63 @@ ExportRing::ExportRing(render::Device& device, uint32_t width, uint32_t height, 
     const auto getModifier = reinterpret_cast<PFN_vkGetImageDrmFormatModifierPropertiesEXT>(vkGetDeviceProcAddr(dev, "vkGetImageDrmFormatModifierPropertiesEXT"));
     if (!getFd || !getModifier) throw std::runtime_error("export: the device lacks the export functions");
 
-    for (size_t i = 0; i < kImages; ++i) {
-        Slot& slot = m_slots[i];
-        VkImageDrmFormatModifierListCreateInfoEXT modifierList{VK_STRUCTURE_TYPE_IMAGE_DRM_FORMAT_MODIFIER_LIST_CREATE_INFO_EXT};
-        modifierList.drmFormatModifierCount = static_cast<uint32_t>(candidates.size());
-        modifierList.pDrmFormatModifiers = candidates.data();
-        VkExternalMemoryImageCreateInfo external{VK_STRUCTURE_TYPE_EXTERNAL_MEMORY_IMAGE_CREATE_INFO, &modifierList, VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT};
-        VkImageCreateInfo info{VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO, &external};
-        info.imageType = VK_IMAGE_TYPE_2D;
-        info.format = kFormat;
-        info.extent = {width, height, 1};
-        info.mipLevels = 1;
-        info.arrayLayers = 1;
-        info.samples = VK_SAMPLE_COUNT_1_BIT;
-        info.tiling = VK_IMAGE_TILING_DRM_FORMAT_MODIFIER_EXT;
-        info.usage = VK_IMAGE_USAGE_TRANSFER_DST_BIT;
-        check(vkCreateImage(dev, &info, nullptr, &slot.image), "image");
+    try {
+        for (size_t i = 0; i < kImages; ++i) {
+            Slot& slot = m_slots[i];
+            VkImageDrmFormatModifierListCreateInfoEXT modifierList{VK_STRUCTURE_TYPE_IMAGE_DRM_FORMAT_MODIFIER_LIST_CREATE_INFO_EXT};
+            modifierList.drmFormatModifierCount = static_cast<uint32_t>(candidates.size());
+            modifierList.pDrmFormatModifiers = candidates.data();
+            VkExternalMemoryImageCreateInfo external{VK_STRUCTURE_TYPE_EXTERNAL_MEMORY_IMAGE_CREATE_INFO, &modifierList, VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT};
+            VkImageCreateInfo info{VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO, &external};
+            info.imageType = VK_IMAGE_TYPE_2D;
+            info.format = kFormat;
+            info.extent = {width, height, 1};
+            info.mipLevels = 1;
+            info.arrayLayers = 1;
+            info.samples = VK_SAMPLE_COUNT_1_BIT;
+            info.tiling = VK_IMAGE_TILING_DRM_FORMAT_MODIFIER_EXT;
+            info.usage = VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+            check(vkCreateImage(dev, &info, nullptr, &slot.image), "image");
 
-        VkMemoryRequirements req;
-        vkGetImageMemoryRequirements(dev, slot.image, &req);
-        VkMemoryDedicatedAllocateInfo dedicated{VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO, nullptr, slot.image, VK_NULL_HANDLE};
-        VkExportMemoryAllocateInfo exportInfo{VK_STRUCTURE_TYPE_EXPORT_MEMORY_ALLOCATE_INFO, &dedicated, VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT};
-        VkMemoryAllocateInfo alloc{VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, &exportInfo, req.size, deviceLocalType(device.physicalDevice(), req.memoryTypeBits)};
-        check(vkAllocateMemory(dev, &alloc, nullptr, &slot.memory), "memory");
-        check(vkBindImageMemory(dev, slot.image, slot.memory, 0), "bind");
+            VkMemoryRequirements req;
+            vkGetImageMemoryRequirements(dev, slot.image, &req);
+            VkMemoryDedicatedAllocateInfo dedicated{VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO, nullptr, slot.image, VK_NULL_HANDLE};
+            VkExportMemoryAllocateInfo exportInfo{VK_STRUCTURE_TYPE_EXPORT_MEMORY_ALLOCATE_INFO, &dedicated, VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT};
+            VkMemoryAllocateInfo alloc{VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, &exportInfo, req.size, deviceLocalType(device.physicalDevice(), req.memoryTypeBits)};
+            check(vkAllocateMemory(dev, &alloc, nullptr, &slot.memory), "memory");
+            check(vkBindImageMemory(dev, slot.image, slot.memory, 0), "bind");
 
-        VkMemoryGetFdInfoKHR fdInfo{VK_STRUCTURE_TYPE_MEMORY_GET_FD_INFO_KHR, nullptr, slot.memory, VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT};
-        ExportedImage& out = m_images[i];
-        check(getFd(dev, &fdInfo, &out.fd), "fd");
-        VkImageDrmFormatModifierPropertiesEXT chosen{VK_STRUCTURE_TYPE_IMAGE_DRM_FORMAT_MODIFIER_PROPERTIES_EXT};
-        check(getModifier(dev, slot.image, &chosen), "modifier");
-        const VkImageSubresource plane{VK_IMAGE_ASPECT_MEMORY_PLANE_0_BIT_EXT, 0, 0};
-        VkSubresourceLayout layout{};
-        vkGetImageSubresourceLayout(dev, slot.image, &plane, &layout);
-        out.fourcc = kFourccXbgr8888;
-        out.modifier = chosen.drmFormatModifier;
-        out.stride = static_cast<uint32_t>(layout.rowPitch);
-        out.offset = static_cast<uint32_t>(layout.offset);
-        out.width = width;
-        out.height = height;
+            VkMemoryGetFdInfoKHR fdInfo{VK_STRUCTURE_TYPE_MEMORY_GET_FD_INFO_KHR, nullptr, slot.memory, VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT};
+            ExportedImage& out = m_images[i];
+            check(getFd(dev, &fdInfo, &out.fd), "fd");
+            VkImageDrmFormatModifierPropertiesEXT chosen{VK_STRUCTURE_TYPE_IMAGE_DRM_FORMAT_MODIFIER_PROPERTIES_EXT};
+            check(getModifier(dev, slot.image, &chosen), "modifier");
+            const VkImageSubresource plane{VK_IMAGE_ASPECT_MEMORY_PLANE_0_BIT_EXT, 0, 0};
+            VkSubresourceLayout layout{};
+            vkGetImageSubresourceLayout(dev, slot.image, &plane, &layout);
+            out.fourcc = kFourccXbgr8888;
+            out.modifier = chosen.drmFormatModifier;
+            out.stride = static_cast<uint32_t>(layout.rowPitch);
+            out.offset = static_cast<uint32_t>(layout.offset);
+            out.width = width;
+            out.height = height;
+        }
+
+        VkCommandPoolCreateInfo poolInfo{VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO, nullptr, VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT, device.queueFamily()};
+        check(vkCreateCommandPool(dev, &poolInfo, nullptr, &m_pool), "command pool");
+        VkCommandBufferAllocateInfo cmdInfo{VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO, nullptr, m_pool, VK_COMMAND_BUFFER_LEVEL_PRIMARY, 1};
+        check(vkAllocateCommandBuffers(dev, &cmdInfo, &m_cmd), "command buffer");
+        VkFenceCreateInfo fenceInfo{VK_STRUCTURE_TYPE_FENCE_CREATE_INFO};
+        check(vkCreateFence(dev, &fenceInfo, nullptr, &m_fence), "fence");
+    } catch (...) {
+        destroy();
+        throw;
     }
-
-    VkCommandPoolCreateInfo poolInfo{VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO, nullptr, VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT, device.queueFamily()};
-    check(vkCreateCommandPool(dev, &poolInfo, nullptr, &m_pool), "command pool");
-    VkCommandBufferAllocateInfo cmdInfo{VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO, nullptr, m_pool, VK_COMMAND_BUFFER_LEVEL_PRIMARY, 1};
-    check(vkAllocateCommandBuffers(dev, &cmdInfo, &m_cmd), "command buffer");
-    VkFenceCreateInfo fenceInfo{VK_STRUCTURE_TYPE_FENCE_CREATE_INFO};
-    check(vkCreateFence(dev, &fenceInfo, nullptr, &m_fence), "fence");
 }
 
-ExportRing::~ExportRing() {
+ExportRing::~ExportRing() { destroy(); }
+
+void ExportRing::destroy() {
     const VkDevice dev = m_device.device();
     vkDeviceWaitIdle(dev);
     if (m_fence) vkDestroyFence(dev, m_fence, nullptr);

@@ -36,6 +36,7 @@ public:
 
 private:
     void submit(uint32_t index, const std::function<void(VkCommandBuffer, VkImage, VkImageLayout)>& record);
+    void destroy();
 
     struct Slot {
         VkImage image = VK_NULL_HANDLE;
