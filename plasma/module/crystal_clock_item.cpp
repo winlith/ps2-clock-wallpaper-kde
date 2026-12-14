@@ -1,5 +1,7 @@
 #include "crystal_clock_item.hpp"
 
+#include <QOpenGLContext>
+#include <QOpenGLExtraFunctions>
 #include <QQuickWindow>
 #include <QScreen>
 #include <QRunnable>
@@ -12,6 +14,23 @@ namespace ps2clock {
 namespace {
 
 const QColor kFallback(0x0b, 0x0a, 0x1c);
+constexpr GLuint64 kGpuWaitNs = 100'000'000;
+
+void waitForGpu() {
+    QOpenGLContext* context = QOpenGLContext::currentContext();
+    if (!context) return;
+    const QSurfaceFormat format = context->format();
+    const bool hasSync = context->isOpenGLES() ? format.majorVersion() >= 3 : (format.version() >= qMakePair(3, 2) || context->hasExtension("GL_ARB_sync"));
+    if (!hasSync) {
+        context->functions()->glFinish();
+        return;
+    }
+    QOpenGLExtraFunctions* gl = context->extraFunctions();
+    const GLsync fence = gl->glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+    if (!fence) return;
+    gl->glClientWaitSync(fence, GL_SYNC_FLUSH_COMMANDS_BIT, kGpuWaitNs);
+    gl->glDeleteSync(fence);
+}
 int serial = 0;
 
 }
@@ -30,6 +49,17 @@ CrystalClockItem::CrystalClockItem(QQuickItem* parent) : QQuickItem(parent), m_r
 CrystalClockItem::~CrystalClockItem() {
     if (m_connection) m_connection->gone(screenKey());
     if (window()) releaseResources();
+}
+
+void CrystalClockItem::settle(const std::vector<FrameSlots::Release>& released, FrameSlots::Release shownBefore) {
+    for (const FrameSlots::Release& r : released) {
+        if (r == shownBefore) {
+            m_toRelease.push_back(r);
+            update();
+        } else if (m_connection) {
+            m_connection->release(r.output, r.index);
+        }
+    }
 }
 
 void CrystalClockItem::releaseAll(const std::vector<FrameSlots::Release>& released) {
@@ -152,7 +182,8 @@ void CrystalClockItem::connectHelper() {
     HelperConnection* connection = m_connection.get();
     connect(connection, &HelperConnection::buffers, this, [this](int output) {
         if (output != m_connection->outputFor(screenKey())) return;
-        releaseAll(m_slots.adopt(output));
+        const FrameSlots::Release shownBefore{m_slots.output(), m_slots.shown()};
+        settle(m_slots.adopt(output), shownBefore);
         m_importFailed = false;
         update();
     });
@@ -160,7 +191,8 @@ void CrystalClockItem::connectHelper() {
         const int mine = m_connection->outputFor(screenKey());
         const int before = m_slots.version();
         const bool shown = isVisible() && window() && window()->isVisible() && !m_covered;
-        releaseAll(m_slots.frame(output, index, mine, !m_connection->images(output).empty(), shown));
+        const FrameSlots::Release shownBefore{m_slots.output(), m_slots.shown()};
+        settle(m_slots.frame(output, index, mine, !m_connection->images(output).empty(), shown), shownBefore);
         if (output != mine) return;
         if (m_slots.version() != before) m_importFailed = false;
         m_failed = false;
@@ -234,6 +266,7 @@ QSGNode* CrystalClockItem::updatePaintNode(QSGNode* old, UpdatePaintNodeData*) {
         QMetaObject::invokeMethod(this, [this] { fallback(QStringLiteral("The PS2 Crystal Clock wallpaper needs Qt Quick on OpenGL.")); }, Qt::QueuedConnection);
         return root;
     }
+    flushReleases();
     if (!m_modifiersAsked) {
         m_modifiersAsked = true;
         const std::vector<uint64_t> modifiers = DmabufTexture::acceptedModifiers();
@@ -281,11 +314,15 @@ QSGNode* CrystalClockItem::updatePaintNode(QSGNode* old, UpdatePaintNodeData*) {
     }
     picture->setFiltering(QSGTexture::Linear);
     for (const FrameSlots::Release& r : m_slots.present()) m_toRelease.push_back(r);
-    if (!m_toRelease.empty()) {
-        const std::vector<FrameSlots::Release> released = std::exchange(m_toRelease, {});
-        QMetaObject::invokeMethod(this, [this, released] { releaseAll(released); }, Qt::QueuedConnection);
-    }
+    flushReleases();
     return root;
+}
+
+void CrystalClockItem::flushReleases() {
+    if (m_toRelease.empty()) return;
+    waitForGpu();
+    const std::vector<FrameSlots::Release> released = std::exchange(m_toRelease, {});
+    QMetaObject::invokeMethod(this, [this, released] { releaseAll(released); }, Qt::QueuedConnection);
 }
 
 }

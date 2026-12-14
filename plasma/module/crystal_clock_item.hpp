@@ -73,6 +73,8 @@ private:
     void running();
     QString screenKey() const { return m_key; }
     void releaseAll(const std::vector<FrameSlots::Release>& released);
+    void settle(const std::vector<FrameSlots::Release>& released, FrameSlots::Release shownBefore);
+    void flushReleases();
 
     QString m_bios;
     bool m_fill = true;
