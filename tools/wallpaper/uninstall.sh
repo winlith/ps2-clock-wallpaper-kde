@@ -75,7 +75,7 @@ done < <(printf '%s\n' "${created[@]}" | awk 'NF { print length($0) "\t" $0 }' |
 if [[ $session == yes ]]; then
     systemctl --user unset-environment PS2CLOCK_HELPER
     current=$(systemctl --user show-environment | sed -n 's/^QML_IMPORT_PATH=//p')
-    if [[ -n "$current" ]]; then
+    if [[ -n "$current" && ! -d "$qml" ]]; then
         kept=$(tr ':' '\n' <<< "$current" | { grep -vxF "$qml" || true; } | paste -sd: -)
         if [[ -n "$kept" ]]; then systemctl --user set-environment QML_IMPORT_PATH="$kept"
         else systemctl --user unset-environment QML_IMPORT_PATH
