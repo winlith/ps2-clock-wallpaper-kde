@@ -43,12 +43,6 @@ public:
 
     void setTexture(int32_t number, uint32_t width, uint32_t height, std::span<const uint8_t> rgba);
     void setTexture(scene::TextureSet set, int32_t number, uint32_t width, uint32_t height, std::span<const uint8_t> rgba);
-    // The opening's textures (References/textures/opening, written by References/scripts/extract_opening_textures.mjs):
-    // tex<number>-<width>x<height>.png, RGBA8 with TEXA's alpha, drawn by frames of scene::TextureSet::Opening.
-    void loadOpeningTextures(const std::filesystem::path& directory);
-    // The ten clock textures (References/textures, written by References/scripts/extract_textures.mjs and
-    // checked against the ROM by extract_rom_textures.mjs), texture n at its 640 x 224 address.
-    void loadClockTextures(const std::filesystem::path& directory);
     // The glyph cache (scene::kGlyphTexture) a frame's text samples; made again only when its cells change.
     void setGlyphCache(const scene::Font& font, const scene::GlyphCache& cache);
 
@@ -58,9 +52,6 @@ public:
     void record(VkCommandBuffer cmd, const scene::Frame& frame);
     void draw(const scene::Frame& frame);
     std::vector<uint8_t> readTarget(scene::TargetName target);
-    // `image` is in COLOR_ATTACHMENT_OPTIMAL and is left so; the target is fitted in `extent` at `aspect`
-    // (width / height of the shown picture) with black around it.
-    void present(VkCommandBuffer cmd, VkImage image, VkExtent2D extent, scene::TargetName shown, float aspect);
     void copyTo(VkCommandBuffer cmd, VkImage image, VkImageLayout from, VkImageLayout to, VkExtent2D extent, scene::TargetName shown, uint32_t inset = 0);
 
     // The largest alpha byte a pass writes (its As): 0x80 with edge smoothing, else the vertex alpha times, when

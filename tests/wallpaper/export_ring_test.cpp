@@ -143,7 +143,7 @@ int main(int argc, char** argv) {
         return 1;
     }
     const wallpaper::BiosData bios = wallpaper::loadBios(*rom, std::filesystem::path(argv[3]) / "cache");
-    render::Device device(nullptr, {true, true, true});
+    render::Device device({true, true, true});
     render::NativeRenderer renderer(device, argv[2]);
     renderer.configure({640 + 2 * wallpaper::kCrop, 480 + 2 * wallpaper::kCrop, 1});
     app::uploadClockTextures(renderer, bios.textures);

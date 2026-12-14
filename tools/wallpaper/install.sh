@@ -31,7 +31,6 @@ place() {
 }
 
 place 755 bin/PS2ClockWallpaper "$libexec/PS2ClockWallpaper"
-place 644 bin/libSDL3.so.0 "$libexec/libSDL3.so.0"
 rm -rf "$libexec/shaders"
 for shader in bin/shaders/*.spv; do
     place 644 "$shader" "$libexec/shaders/$(basename "$shader")"

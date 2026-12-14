@@ -49,7 +49,7 @@ int main(int argc, char** argv) {
         return 1;
     }
     const wallpaper::BiosData bios = wallpaper::loadBios(*rom, std::filesystem::path(argv[3]) / "cache");
-    render::Device device(nullptr, render::DeviceOptions{false, false, false});
+    render::Device device(render::DeviceOptions{false, false, false});
     const uint32_t samples = (device.sampleCounts() & 4u) ? 4u : 1u;
     const auto start = std::chrono::sys_days{std::chrono::year{2026} / 3 / 1} + std::chrono::hours{21};
     const auto period = std::chrono::duration_cast<std::chrono::system_clock::duration>(std::chrono::duration<double>(1001.0 / 60000.0));

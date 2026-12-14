@@ -90,7 +90,7 @@ int main(int argc, char** argv) {
     spin(500);
     CHECK(shown->probed && !shown->modifiers.empty());
 
-    render::Device device(nullptr, {false, false, true});
+    render::Device device({false, false, true});
     wallpaper::ExportRing ring(device, 320, 240, shown->modifiers);
     const uint32_t index = *ring.acquire();
     ring.clear(index, {0.2f, 0.4f, 0.6f, 0.0f});

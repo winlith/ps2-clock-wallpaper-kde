@@ -72,7 +72,6 @@ if(MISSING)
     message(FATAL_ERROR "missing: ${MISSING_TEXT}")
 endif()
 
-clock_fetch(SDL3 https://github.com/libsdl-org/SDL.git release-3.4.18)
 clock_fetch(vma https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator.git v3.4.0)
 clock_fetch(vk-bootstrap https://github.com/charles-lunarg/vk-bootstrap.git v1.4.350)
 clock_fetch(json https://github.com/nlohmann/json.git v3.12.0)
@@ -111,8 +110,6 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE ${CLOCK_BIN_DIR})
 add_library(ClockVma STATIC src/core/vma_usage.cpp)
 target_link_libraries(ClockVma PUBLIC VulkanMemoryAllocator Vulkan::Vulkan)
 
-add_library(ClockStb STATIC src/core/stb_image.cpp)
-target_include_directories(ClockStb PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
 
 add_library(ClockSceneNative STATIC src/scene/clock_state.cpp src/scene/camera.cpp src/scene/frame_head.cpp src/scene/orbs.cpp src/scene/rods.cpp src/scene/clock.cpp
     src/scene/font.cpp src/scene/program_image.cpp src/scene/text.cpp src/scene/clock_date.cpp src/scene/console_clock.cpp src/scene/menus.cpp src/scene/cubes.cpp)
@@ -130,7 +127,7 @@ target_sources(ClockSceneNative PRIVATE src/scene/cold_start.cpp src/scene/clock
 add_library(ClockRender STATIC src/render/device.cpp src/render/native_renderer.cpp)
 add_dependencies(ClockRender Shaders)
 target_include_directories(ClockRender PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(ClockRender PUBLIC ClockVma ClockStb vk-bootstrap VulkanMemoryAllocator Vulkan::Vulkan SDL3::SDL3 ClockSceneNative)
+target_link_libraries(ClockRender PUBLIC ClockVma vk-bootstrap VulkanMemoryAllocator Vulkan::Vulkan ClockSceneNative)
 
 # The clock's assets from the console's own resource files (src/assets: no Vulkan), and their decoded cache.
 add_library(ClockAssets STATIC src/assets/bytes.cpp src/assets/expand.cpp src/assets/romdir.cpp src/assets/elf_image.cpp src/assets/image_cipher.cpp
@@ -154,9 +151,6 @@ target_include_directories(WallpaperClock PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src
 add_executable(PS2ClockWallpaper src/wallpaper/main.cpp src/wallpaper/helper.cpp)
 target_link_libraries(PS2ClockWallpaper PRIVATE WallpaperClock WallpaperExport WallpaperProtocol)
 add_dependencies(PS2ClockWallpaper Shaders)
-set_target_properties(PS2ClockWallpaper PROPERTIES SKIP_BUILD_RPATH ON INSTALL_RPATH "$ORIGIN" BUILD_WITH_INSTALL_RPATH ON)
-add_custom_command(TARGET PS2ClockWallpaper POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_SONAME_FILE:SDL3::SDL3> $<TARGET_FILE_DIR:PS2ClockWallpaper>)
 
 set(PS2CLOCK_HELPER_PATH "$ENV{HOME}/.local/libexec/ps2-clock-wallpaper/PS2ClockWallpaper" CACHE FILEPATH "Where the QML module starts the wallpaper helper")
 set_target_properties(WallpaperProtocol PROPERTIES POSITION_INDEPENDENT_CODE ON)

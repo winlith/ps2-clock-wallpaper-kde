@@ -49,7 +49,5 @@ AssetSet decodeFolder(const std::filesystem::path& folder);
 // Writes the BIOS ROM's members that bear a resource name, bytes unchanged, into `folder`; a file already there
 // with other bytes is refused. Returns the names written or found equal.
 std::vector<std::string> extractBios(const std::filesystem::path& rom, const std::filesystem::path& folder);
-// %LOCALAPPDATA%/ps2-clock-wallpaper (or $XDG_CACHE_HOME, ~/.cache), else ./cache: where settings.json lives.
-std::filesystem::path userDataDirectory();
 
 }

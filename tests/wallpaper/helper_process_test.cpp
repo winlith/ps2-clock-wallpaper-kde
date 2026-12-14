@@ -108,7 +108,7 @@ int main(int argc, char** argv) {
     }
     std::vector<uint64_t> modifiers;
     {
-        render::Device device(nullptr, {false, false, true});
+        render::Device device({false, false, true});
         modifiers = wallpaper::ExportRing::supportedModifiers(device);
     }
     const std::filesystem::path cache = std::filesystem::path(argv[3]) / "cache";

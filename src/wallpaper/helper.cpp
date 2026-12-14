@@ -167,7 +167,7 @@ int runHelper(int socket, const HelperOptions& options) {
     }
     std::unique_ptr<render::Device> device;
     try {
-        device = std::make_unique<render::Device>(nullptr, render::DeviceOptions{options.validation, options.syncValidation, true});
+        device = std::make_unique<render::Device>(render::DeviceOptions{options.validation, options.syncValidation, true});
     } catch (const std::exception& error) {
         protocol::send(socket, {protocol::error("capability", error.what()), {}});
         return static_cast<int>(Exit::Render);

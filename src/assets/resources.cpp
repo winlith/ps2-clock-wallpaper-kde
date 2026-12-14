@@ -103,12 +103,6 @@ AssetSet decodeFolder(const fs::path& folder) {
         if (raw.size != need) throw std::runtime_error(std::string(info.name) + ": " + std::to_string(raw.size) + " bytes, its form needs " + std::to_string(need));
         set.assets.push_back({std::string(info.name), AssetKind::TextureRgba32, info.width, info.height, *texImage, convertTexture(raw.out, info.width, info.height, info.form)});
     }
-    for (const OpeningTextureInfo& info : kOpeningTextures) {
-        const size_t need = rawTextureSize(info.form, info.width, info.height);
-        const Expanded raw = expand(romdirMember(container, entries, std::string(info.name)), 0, need);
-        if (raw.size != need) throw std::runtime_error(std::string(info.name) + ": " + std::to_string(raw.size) + " bytes, its form needs " + std::to_string(need));
-        set.assets.push_back({std::string(info.name), AssetKind::TextureRgba32, info.width, info.height, *texImage, convertTexture(raw.out, info.width, info.height, info.form)});
-    }
     if (const auto font = index("FNTOSD")) set.assets.push_back({"FNTOSD", AssetKind::Font, 0, 0, *font, files[*font].data});
     if (program) {
         set.assets.push_back({"PROGRAM", AssetKind::Program, 0, 0, *program, files[*program].data});
@@ -160,26 +154,6 @@ std::vector<std::string> extractBios(const fs::path& rom, const fs::path& folder
     if (names.empty()) throw std::runtime_error(rom.string() + " holds none of the OSD's resource files");
     for (const auto& [name, member] : members) writeFile(folder / name, member);
     return names;
-}
-
-fs::path userDataDirectory() {
-    const auto variable = [](const char* name) -> fs::path {
-#ifdef _WIN32
-        char* value = nullptr;
-        size_t length = 0;
-        if (_dupenv_s(&value, &length, name) != 0 || !value) return {};
-        fs::path path = value;
-        std::free(value);
-        return path;
-#else
-        const char* value = std::getenv(name);
-        return value ? fs::path(value) : fs::path();
-#endif
-    };
-    if (fs::path base = variable("LOCALAPPDATA"); !base.empty()) return base / "ps2-clock-wallpaper";
-    if (fs::path base = variable("XDG_CACHE_HOME"); !base.empty()) return base / "ps2-clock-wallpaper";
-    if (fs::path base = variable("HOME"); !base.empty()) return base / ".cache" / "ps2-clock-wallpaper";
-    return fs::current_path() / "cache";
 }
 
 }

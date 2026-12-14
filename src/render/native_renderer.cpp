@@ -1,6 +1,5 @@
 #include "render/native_renderer.hpp"
 
-#include <stb_image.h>
 
 #include <algorithm>
 #include <cmath>
@@ -159,11 +158,6 @@ void appendVertices(std::vector<GpuVertex>& out, const scene::Pass& pass, int32_
 // TEXCFLOW, TEXCKABE, TEXCBUMP, TEXCBINV, TEXCSMOK, TEXCREFA, TEXCNAVI, TEXCBLUR, TEXCSTSL, TEXCMARU.
 constexpr float kTargetTextureWidth = 1024.0f, kTargetTextureHeight = 256.0f;
 constexpr int32_t kClockSet = static_cast<int32_t>(scene::TextureSet::Clock);
-
-constexpr const char* kClockTextures[10] = {
-    "tbp-2bc0-64x64.png", "tbp-2c00-128x128.png", "tbp-2d00-64x64.png", "tbp-2d40-64x64.png", "tbp-2d80-64x64.png",
-    "tbp-2dc0-64x64.png", "tbp-2e00-64x64.png", "tbp-2e40-64x64.png", "tbp-2e80-64x64.png", "tbp-2ec0-64x64.png",
-};
 
 }  // namespace
 
@@ -363,44 +357,6 @@ void NativeRenderer::setGlyphCache(const scene::Font& font, const scene::GlyphCa
     const std::vector<uint8_t> image = scene::glyphCacheImage(font, cache);
     setTexture(scene::kGlyphTexture, 1u << cache.logWidth, 1u << cache.logHeight, image);
     m_glyphs = cache;
-}
-
-void NativeRenderer::loadClockTextures(const std::filesystem::path& directory) {
-    for (int32_t n = 0; n < 10; ++n) {
-        const std::string path = (directory / kClockTextures[n]).string();
-        int w = 0, h = 0, channels = 0;
-        stbi_uc* pixels = stbi_load(path.c_str(), &w, &h, &channels, 4);
-        if (!pixels) throw std::runtime_error("cannot read the clock texture " + path);
-        try {
-            setTexture(n, uint32_t(w), uint32_t(h), std::span<const uint8_t>(pixels, size_t(w) * h * 4));
-        } catch (...) {
-            stbi_image_free(pixels);
-            throw;
-        }
-        stbi_image_free(pixels);
-    }
-}
-
-void NativeRenderer::loadOpeningTextures(const std::filesystem::path& directory) {
-    size_t loaded = 0;
-    for (const auto& entry : std::filesystem::directory_iterator(directory)) {
-        const std::string name = entry.path().filename().string();
-        int number = 0, width = 0, height = 0;
-        if (std::sscanf(name.c_str(), "tex%d-%dx%d.png", &number, &width, &height) != 3 || entry.path().extension() != ".png") continue;
-        int w = 0, h = 0, channels = 0;
-        stbi_uc* pixels = stbi_load(entry.path().string().c_str(), &w, &h, &channels, 4);
-        if (!pixels) throw std::runtime_error("cannot read the opening texture " + entry.path().string());
-        try {
-            if (w != width || h != height) throw std::runtime_error("the opening texture " + name + " is " + std::to_string(w) + "x" + std::to_string(h));
-            setTexture(scene::TextureSet::Opening, number, uint32_t(w), uint32_t(h), std::span<const uint8_t>(pixels, size_t(w) * h * 4));
-        } catch (...) {
-            stbi_image_free(pixels);
-            throw;
-        }
-        stbi_image_free(pixels);
-        ++loaded;
-    }
-    if (loaded == 0) throw std::runtime_error("no opening textures in " + directory.string());
 }
 
 void NativeRenderer::configure(const NativeOutput& output) {
@@ -769,35 +725,6 @@ std::vector<uint8_t> NativeRenderer::readTarget(scene::TargetName name) {
     destroyBuffer(readback);
     for (size_t i = 3; i < bytes; i += 4) rgba[i] = static_cast<uint8_t>(std::lround(rgba[i] * 128.0 / 255.0));
     return rgba;
-}
-
-void NativeRenderer::present(VkCommandBuffer cmd, VkImage image, VkExtent2D extent, scene::TargetName shown, float aspect) {
-    Image& source = target(shown).resolved;
-    if (!source.image) throw std::runtime_error("the shown target has not been drawn");
-    transition(cmd, source, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_PIPELINE_STAGE_2_BLIT_BIT, VK_ACCESS_2_TRANSFER_READ_BIT);
-    barrier(cmd, image, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-            VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT, VK_PIPELINE_STAGE_2_CLEAR_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT);
-    const VkClearColorValue black{{0.0f, 0.0f, 0.0f, 1.0f}};
-    const VkImageSubresourceRange range{VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
-    vkCmdClearColorImage(cmd, image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &black, 1, &range);
-    barrier(cmd, image, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_PIPELINE_STAGE_2_CLEAR_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT,
-            VK_PIPELINE_STAGE_2_BLIT_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT);
-
-    float w = float(extent.width), h = w / aspect;
-    if (h > float(extent.height)) {
-        h = float(extent.height);
-        w = h * aspect;
-    }
-    const int32_t x0 = int32_t((float(extent.width) - w) / 2), y0 = int32_t((float(extent.height) - h) / 2);
-    VkImageBlit blit{};
-    blit.srcSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
-    blit.srcOffsets[1] = {int32_t(source.width), int32_t(source.height), 1};
-    blit.dstSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
-    blit.dstOffsets[0] = {x0, y0, 0};
-    blit.dstOffsets[1] = {std::max(x0 + 1, x0 + int32_t(w)), std::max(y0 + 1, y0 + int32_t(h)), 1};
-    vkCmdBlitImage(cmd, source.image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blit, VK_FILTER_LINEAR);
-    barrier(cmd, image, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_PIPELINE_STAGE_2_BLIT_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT,
-            VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT);
 }
 
 void NativeRenderer::copyTo(VkCommandBuffer cmd, VkImage image, VkImageLayout from, VkImageLayout to, VkExtent2D extent, scene::TargetName shown, uint32_t inset) {

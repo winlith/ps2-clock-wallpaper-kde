@@ -16,7 +16,7 @@ with this project.
   SCPH-50003 (v2.0). The very first models' SCPH-10000 (v0.1) is refused: it does not hold the clock's data in the form later
   BIOSes do.
 - To build: Clang with C++26, CMake 4.2 or later, Ninja, `glslc` (Vulkan SDK or `shaderc`), Qt 6
-  development files (Core, Quick, OpenGL, DBus), EGL, Vulkan headers, git. SDL3, VulkanMemoryAllocator,
+  development files (Core, Quick, OpenGL, DBus), EGL, Vulkan headers, git. VulkanMemoryAllocator,
   vk-bootstrap and nlohmann/json are fetched at configure.
 
 ## Install

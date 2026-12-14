@@ -32,26 +32,6 @@ constexpr uint32_t clockTexturesEnd() {
     return (last.tbp + last.width * last.height * 4 / kBytesPerBlock) * kWordsPerBlock;
 }
 
-// The opening's textures (facts/opening.md section 2): the OSD's resources 35, 29, 34, 30, 26, 36, 31, 27, 32 are the
-// TEXO* members of TEXIMAGE; index is the opening's own texture index. BlackAlpha: (0, 0, 0, a). Rgb555: a 16-byte header,
-// then 16-bit texels expanded as the GS reads PSMCT16 with TEXA 127 / 129 and AEM (c << 3; alpha 129 when bit 15, else 127,
-// 0 for black), and 8 trailing bytes.
-struct OpeningTextureInfo {
-    std::string_view name;
-    int32_t index;
-    uint32_t width, height;
-    PixelForm form;
-    uint32_t tbp;
-};
-
-inline constexpr std::array<OpeningTextureInfo, 9> kOpeningTextures{{
-    {"TEXOSCE", 0, 256, 64, PixelForm::GreyAlpha, 0x2bc0},  {"TEXOFOG1", 2, 64, 64, PixelForm::Rgb555, 0x2cc0},
-    {"TEXOFOG2", 3, 64, 64, PixelForm::Rgb555, 0x2ce0},     {"TEXOFOG4", 5, 64, 64, PixelForm::Rgb555, 0x2d20},
-    {"TEXOWAL0", 6, 256, 256, PixelForm::Rgb555, 0x2d40},   {"TEXOCRBL", 8, 64, 64, PixelForm::Rgba, 0x3020},
-    {"TEXOREF", 10, 128, 128, PixelForm::Rgb555, 0x3060},   {"TEXOBLP", 11, 64, 64, PixelForm::BlackAlpha, 0x30e0},
-    {"TEXOBLPR", 12, 64, 64, PixelForm::BlackAlpha, 0x3120},
-}};
-
 // The bytes the form reads: width x height x (1, 2 or 4), or a quarter at 3 bytes for RgbQuarter.
 size_t rawTextureSize(PixelForm form, uint32_t width, uint32_t height);
 // R, G, B, A bytes in memory order, width x height.

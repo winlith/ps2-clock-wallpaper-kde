@@ -130,7 +130,7 @@ middle of the screen.
 ## Install
 
 `tools/wallpaper/install.sh` builds the Release helper and plugin and installs them under `~/.local`
-(helper, its shaders and SDL3 in `~/.local/libexec/ps2-clock-wallpaper`, the module in
+(helper and its shaders in `~/.local/libexec/ps2-clock-wallpaper`, the module in
 `~/.local/lib/qt6/qml/org/ps2clock/wallpaper`, the package through `kpackagetool6`), writes
 `~/.config/plasma-workspace/env/ps2-clock-wallpaper.sh` (`QML_IMPORT_PATH`, `PS2CLOCK_HELPER`) and records
 the directories it created. `uninstall.sh` stops plasmashell, removes the wallpaper's groups from Plasma's
