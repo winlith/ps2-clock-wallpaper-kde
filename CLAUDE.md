@@ -25,7 +25,8 @@ decoders (`src/assets`) come from CrystalOSD and reproduce the console's arithme
 
 - `tools/build.sh configure linux-tests`, `tools/build.sh build linux-tests-debug`, `tools/test.sh`
   (labels: `clock`, `wallpaper`, `fast`, `slow`).
-- `PS2CLOCK_BIOS_DIR=<folder>` at the first configure of a build tree runs the four tests that read a BIOS:
+- `PS2CLOCK_BIOS_DIR=<folder>` at configure (kept by the build tree until set again or cleared with
+  `-DPS2CLOCK_BIOS_DIR=`) runs the four tests that read a BIOS:
   the folder holds `.bin` dumps whose names contain `SCPH50003` and `SCPH10000`. Without it they are
   skipped; a folder lacking either dump fails them.
 - `tools/build.sh configure linux`, `tools/build.sh build linux-release` → `bin/PS2ClockWallpaper` and

@@ -1,4 +1,7 @@
 set(PS2CLOCK_BIOS_DIR "$ENV{PS2CLOCK_BIOS_DIR}" CACHE PATH "A folder of PS2 BIOS dumps the tests read; when empty they are skipped")
+if(DEFINED ENV{PS2CLOCK_BIOS_DIR})
+    set(PS2CLOCK_BIOS_DIR "$ENV{PS2CLOCK_BIOS_DIR}" CACHE PATH "A folder of PS2 BIOS dumps the tests read; when empty they are skipped" FORCE)
+endif()
 
 add_executable(ProgramImageTest scene/program_image_test.cpp)
 target_link_libraries(ProgramImageTest PRIVATE ClockSceneNative)

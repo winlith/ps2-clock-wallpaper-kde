@@ -63,8 +63,8 @@ tools/build.sh build linux-tests-debug
 tools/test.sh
 ```
 
-The tests that read a BIOS take your dumps from `PS2CLOCK_BIOS_DIR`, read when the build tree is first
-configured: a folder holding an SCPH-50003 and an SCPH-10000 dump, `.bin` files whose names contain
+The tests that read a BIOS take your dumps from `PS2CLOCK_BIOS_DIR` at configure (the build tree keeps the
+last value given; `-DPS2CLOCK_BIOS_DIR=` clears it): a folder holding an SCPH-50003 and an SCPH-10000 dump, `.bin` files whose names contain
 `SCPH50003` and `SCPH10000`. Without it those tests are skipped; with a folder that lacks either dump they
 fail and say which is missing. `tools/wallpaper/harness.qml` shows the wallpaper item in a window:
 
