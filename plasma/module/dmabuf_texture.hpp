@@ -9,6 +9,8 @@
 
 namespace ps2clock {
 
+std::vector<uint64_t> offeredModifiers(bool canImport, bool canQuery, std::vector<uint64_t> queried);
+
 class DmabufTexture {
 public:
     static std::vector<uint64_t> acceptedModifiers();

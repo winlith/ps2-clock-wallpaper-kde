@@ -59,6 +59,7 @@ void spin(int ms) {
 
 int main(int argc, char** argv) {
     const bool vulkan = argc > 1 && std::strcmp(argv[1], "vulkan") == 0;
+    const bool linear = argc > 1 && std::strcmp(argv[1], "linear") == 0;
     if (qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY") && qEnvironmentVariableIsEmpty("DISPLAY")) {
         std::printf("SKIPPED: no Wayland or X11 session\n");
         return 77;
@@ -91,8 +92,9 @@ int main(int argc, char** argv) {
     CHECK(shown->probed && !shown->modifiers.empty());
 
     render::Device device({false, false, true});
-    wallpaper::ExportRing ring(device, 320, 240, shown->modifiers);
+    wallpaper::ExportRing ring(device, 320, 240, linear ? std::vector<uint64_t>{0} : shown->modifiers);
     const uint32_t index = *ring.acquire();
+    if (linear) CHECK(ring.images()[index].modifier == 0);
     ring.clear(index, {0.2f, 0.4f, 0.6f, 0.0f});
     shown->image = ring.images()[index];
     shown->update();
