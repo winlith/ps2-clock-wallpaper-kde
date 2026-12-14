@@ -15,9 +15,43 @@ with this project.
 - A PS2 BIOS dump you made from your console (a `.bin` of 4 MiB). Tested: SCPH-39004 (v1.6) and
   SCPH-50003 (v2.0). The very first models' SCPH-10000 (v0.1) is refused: it does not hold the clock's data in the form later
   BIOSes do.
-- To build: Clang with C++26, CMake 4.2 or later, Ninja, `glslc` (Vulkan SDK or `shaderc`), Qt 6
-  development files (Core, Quick, OpenGL, DBus), EGL, Vulkan headers, git. VulkanMemoryAllocator,
+- To build: Clang 19 or later, CMake 4.2 or later, Ninja, `glslc` (Vulkan SDK or `shaderc`), Qt 6.5 or
+  later development files (Core, Quick, OpenGL, DBus), EGL, Vulkan headers, git. VulkanMemoryAllocator,
   vk-bootstrap and nlohmann/json are fetched at configure.
+
+### Dependencies by distribution
+
+Plasma itself is assumed; these are the build tools, the libraries and the Vulkan driver.
+
+**Arch Linux** and derivatives:
+
+```sh
+sudo pacman -S --needed clang lld cmake ninja git shaderc vulkan-headers vulkan-icd-loader \
+    libglvnd qt6-base qt6-declarative
+sudo pacman -S --needed vulkan-radeon    # AMD; vulkan-intel for Intel, nvidia-utils for NVIDIA
+```
+
+**Debian 13** (trixie): CMake 4.2 comes from trixie-backports.
+
+```sh
+echo "deb http://deb.debian.org/debian trixie-backports main" | sudo tee /etc/apt/sources.list.d/backports.list
+sudo apt update
+sudo apt install clang lld ninja-build git glslc libvulkan-dev qt6-base-dev qt6-declarative-dev \
+    libegl-dev libgles-dev mesa-vulkan-drivers
+sudo apt install -t trixie-backports cmake
+```
+
+**Ubuntu 26.04** and later:
+
+```sh
+sudo apt install clang lld cmake ninja-build git glslc libvulkan-dev qt6-base-dev qt6-declarative-dev \
+    libegl-dev libgles-dev mesa-vulkan-drivers
+```
+
+Ubuntu 24.04's CMake (3.28) is too old. For NVIDIA's proprietary driver, its own packages provide Vulkan
+instead of `mesa-vulkan-drivers`. To try the item in a window with `qml6` (see below), Debian and Ubuntu
+also need `qml-qt6`. These packages were checked by building the helper, the plugin and the tests in clean
+Debian 13 (Clang 19) and Ubuntu 26.04 (Clang 21) containers.
 
 ## Install
 
