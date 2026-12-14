@@ -5,6 +5,8 @@ sphere, the orbs and their trails, on your local time. It is rendered live from 
 dump**, with the console's own clock code reimplemented in C++ and Vulkan; nothing from the console ships
 with this project.
 
+![The PS2 Crystal Clock as a KDE Plasma 6 wallpaper at 3840x2160: twelve glass rods around the sphere, one lit for the current hour, and the orbs with their trails](media/screenshot.png)
+
 ## You need
 
 - KDE Plasma 6 on Wayland, with Qt Quick on OpenGL (Plasma's default).
