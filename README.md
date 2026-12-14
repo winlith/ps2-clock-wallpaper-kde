@@ -50,10 +50,11 @@ the session is locked and on a screen covered by a maximized or fullscreen windo
 tools/wallpaper/uninstall.sh
 ```
 
-It removes everything the installer put in place and leaves nothing behind outside `~/.cache`: the files
-and the directories the installer created, the wallpaper's settings in Plasma's configuration (each
-desktop goes back to the wallpaper it has other settings for), the session environment and the cache. It
-restarts Plasma's shell while it edits Plasma's configuration.
+It removes everything the installer put in place: the files and the directories the installer created,
+the wallpaper's settings in Plasma's configuration (each desktop goes back to the wallpaper it has other
+settings for), the session environment and the wallpaper's cache. Only what Plasma itself caches under
+`~/.cache` from having loaded the wallpaper may stay. It restarts Plasma's shell while it edits Plasma's
+configuration.
 
 ## Build and test
 
