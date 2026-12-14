@@ -23,8 +23,12 @@ layout(location = 0) out vec4 outColour;
 void main() {
     // The output pixel centre is the scene point (centre - 0.5) / scale; the GS sample point that matches the
     // pixel is centre / scale - 0.5: half a pixel times (1 - scale) further along the (linear) coordinates.
+    // Only a target read takes it, so copies of the picture line up with it. A texture keeps its own place in
+    // its primitive: the GS also snaps the primitive to its pixels, which a picture above its resolution does
+    // not, and the shift alone moved a sprite's texture against its edges (an orb's disc lost its round).
     vec2 scale = state.scene.zw / state.scene.xy;
-    vec3 coordinates = inTexture + 0.5 * (1.0 - scale.x) * dFdx(inTexture) + 0.5 * (1.0 - scale.y) * dFdy(inTexture);
+    float shift = state.mode.x == 2 ? 0.5 : 0.0;
+    vec3 coordinates = inTexture + shift * (1.0 - scale.x) * dFdx(inTexture) + shift * (1.0 - scale.y) * dFdy(inTexture);
     vec3 colour = inColour.rgb;
     float alpha = inColour.a;
     if (state.mode.x != 0) {
