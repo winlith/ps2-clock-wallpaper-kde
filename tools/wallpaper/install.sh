@@ -31,7 +31,9 @@ place() {
 }
 
 place 755 bin/PS2ClockWallpaper "$libexec/PS2ClockWallpaper"
-rm -rf "$libexec/shaders"
+if [[ -d "$libexec" ]]; then
+    find "$libexec" -mindepth 1 -maxdepth 1 ! -name PS2ClockWallpaper ! -name created-directories -exec rm -rf {} +
+fi
 for shader in bin/shaders/*.spv; do
     place 644 "$shader" "$libexec/shaders/$(basename "$shader")"
 done
