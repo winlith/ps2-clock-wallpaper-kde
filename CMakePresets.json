@@ -1,0 +1,54 @@
+{
+    "version": 6,
+    "cmakeMinimumRequired": { "major": 4, "minor": 2, "patch": 0 },
+    "configurePresets": [
+        {
+            "name": "base",
+            "hidden": true,
+            "generator": "Ninja Multi-Config",
+            "binaryDir": "${sourceDir}/build/${presetName}",
+            "cacheVariables": {
+                "CMAKE_CXX_COMPILER": "clang++",
+                "CMAKE_C_COMPILER": "clang",
+                "CMAKE_LINKER_TYPE": "LLD",
+                "CMAKE_CONFIGURATION_TYPES": "Debug;Release",
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+                "CLOCK_DEPS_DIR": "${sourceDir}/build/_deps"
+            }
+        },
+        {
+            "name": "linux",
+            "displayName": "Helper and QML plugin (Clang, Ninja Multi-Config)",
+            "inherits": "base",
+            "cacheVariables": { "CLOCK_BUILD_TESTS": "OFF" }
+        },
+        {
+            "name": "linux-tests",
+            "displayName": "Helper, QML plugin and tests (Clang, Ninja Multi-Config)",
+            "inherits": "base",
+            "cacheVariables": { "CLOCK_BUILD_TESTS": "ON" }
+        }
+    ],
+    "buildPresets": [
+        { "name": "linux-debug", "configurePreset": "linux", "configuration": "Debug" },
+        { "name": "linux-release", "configurePreset": "linux", "configuration": "Release" },
+        { "name": "linux-tests-debug", "configurePreset": "linux-tests", "configuration": "Debug" },
+        { "name": "linux-tests-release", "configurePreset": "linux-tests", "configuration": "Release" }
+    ],
+    "testPresets": [
+        {
+            "name": "linux-tests-debug",
+            "configurePreset": "linux-tests",
+            "configuration": "Debug",
+            "output": { "outputOnFailure": true },
+            "execution": { "jobs": 12 }
+        },
+        {
+            "name": "linux-tests-release",
+            "configurePreset": "linux-tests",
+            "configuration": "Release",
+            "output": { "outputOnFailure": true },
+            "execution": { "jobs": 12 }
+        }
+    ]
+}

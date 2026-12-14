@@ -1,0 +1,12 @@
+build/
+bin/
+out/
+.cache/
+.superpowers/
+compile_commands.json
+*.log
+*.swp
+*~
+.vscode/
+.idea/
+.claude/

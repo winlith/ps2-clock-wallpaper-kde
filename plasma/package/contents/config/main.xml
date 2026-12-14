@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="Bios" type="String">
+      <label>Path of the PS2 BIOS dump the clock is built from</label>
+      <default></default>
+    </entry>
+    <entry name="Fill" type="Bool">
+      <label>Fill the screen (crop) instead of fitting the 4:3 picture</label>
+      <default>true</default>
+    </entry>
+    <entry name="FrameRate" type="Int">
+      <label>Frames per second drawn: 60, 30, 20 or 15 (never above the screen's refresh rate)</label>
+      <default>60</default>
+    </entry>
+    <entry name="Resolution" type="Int">
+      <label>Lines the picture is rendered with before it is scaled to the screen (0: the screen's own)</label>
+      <default>0</default>
+    </entry>
+    <entry name="Antialiasing" type="Bool">
+      <label>Smooth the edges with 4x multisampling</label>
+      <default>true</default>
+    </entry>
+  </group>
+</kcfg>

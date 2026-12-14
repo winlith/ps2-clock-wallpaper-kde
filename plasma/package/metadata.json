@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Id": "org.ps2clock.wallpaper",
+        "Name": "PS2 Crystal Clock",
+        "Description": "The PlayStation 2 OSD's Crystal Clock, rendered from your own PS2 BIOS",
+        "Icon": "preferences-system-time",
+        "License": "GPL-3.0-only",
+        "Website": "https://github.com/winlith/ps2-clock-wallpaper-kde"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
