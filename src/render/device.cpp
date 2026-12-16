@@ -15,6 +15,8 @@ VKAPI_ATTR VkBool32 VKAPI_CALL onMessage(VkDebugUtilsMessageSeverityFlagBitsEXT 
     return VK_FALSE;
 }
 
+constexpr VkDeviceSize kBlockSize = 4 * 1024 * 1024;
+
 void check(VkResult result, const char* what) {
     if (result != VK_SUCCESS) throw std::runtime_error(std::string(what) + ": " + std::to_string(result));
 }
@@ -113,6 +115,7 @@ Device::Device(const DeviceOptions& options) {
     allocator.device = m_device.device;
     allocator.instance = m_instance.instance;
     allocator.vulkanApiVersion = VK_API_VERSION_1_4;
+    allocator.preferredLargeHeapBlockSize = kBlockSize;
     check(vmaCreateAllocator(&allocator, &m_allocator), "allocator");
 }
 
